@@ -62,7 +62,7 @@ Install Docker Desktop, unzip and open a terminal inside this directory:
 ```bash
 docker compose up --build
 ```
-Open **http://localhost:8000**. The status chip should read **POSTGRESQL CONNECTED**. Save a run; the history shows Load, Set ref. and DB replay. Swagger: http://localhost:8000/docs. Local demo is unauthenticated and must not be exposed to a public network without authentication, authorization, quotas and protection against oversized requests. Credentials in compose are local defaults only; set a strong URL-safe `POSTGRES_PASSWORD` before using persistent data. Docker Compose publishes to loopback, not all interfaces.
+Open **http://localhost:8000**. The status chip should read **POSTGRESQL CONNECTED**. Save a run; the history shows Load, Set ref. and DB replay. Swagger: http://localhost:8000/docs. Local demo is unauthenticated and must not be exposed to a public network without authentication, authorization, quotas and rate limiting. Run uploads have a 2 MiB body limit. See [SECURITY.md](SECURITY.md). Credentials in compose are local defaults only; set a strong URL-safe `POSTGRES_PASSWORD` before using persistent data. Docker Compose publishes to loopback, not all interfaces.
 
 ### Static preview
 With Python installed:
@@ -107,7 +107,7 @@ The JavaScript suite exercises setup presets on three tracks, individual control
 
 Observed: low drag was faster than high downforce on Velocity; high downforce was faster on Harbour; additional fuel slowed the same setup; worn softs lost pace; correct wet tyres helped in heavy rain. These are model-sensitivity checks, not proof of real track prediction accuracy.
 
-**Observed automated suite:** 48/48 JavaScript tests passed (40 model, 2 historical integrity, 4 PostgreSQL SQL-engine tests, 2 analysis integrity/reproduction tests); 8/8 Python contract tests passed. Native networked PostgreSQL integration suite is included but was blocked locally by unavailable socket access. The CI job is configured to test it using PostgreSQL 16. Manual browser checks verified setup changes, force readout, 25 wing pairs, save, live playback and actual historical replay. No claim of live-team data or production readiness.
+**Observed automated suite:** 48/48 JavaScript tests passed (40 model, 2 historical integrity, 4 PostgreSQL SQL-engine tests, 2 analysis integrity/reproduction tests); 11/11 Python contract and upload-boundary tests passed. Native networked PostgreSQL integration suite is included but was blocked locally by unavailable socket access. The CI job is configured to test it using PostgreSQL 16. Manual browser checks verified setup changes, force readout, 25 wing pairs, save, live playback and actual historical replay. No claim of live-team data or production readiness.
 
 ## Reproducible engineering setup analysis
 

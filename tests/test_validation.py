@@ -42,3 +42,23 @@ class Contract(unittest.TestCase):
         # No lifespan startup here: static route and validation do not require a database.
         c=TestClient(app);self.assertEqual(c.get("/").status_code,200);self.assertEqual(c.get("/model.mjs").status_code,200)
         p=self.trial();p["setup"]["fuel"]=1000;self.assertEqual(c.post("/api/runs",json=p).status_code,422)
+
+
+class RequestLimit(unittest.TestCase):
+    def test_declared_oversize_rejected_before_json_parse(self):
+        c=TestClient(app)
+        r=c.post("/api/runs",content=b"{}",headers={"Content-Length":str(2*1024*1024+1),"Content-Type":"application/json"})
+        self.assertEqual(r.status_code,413)
+
+    def test_chunked_body_is_also_bounded(self):
+        c=TestClient(app)
+        def stream():
+            for _ in range(3):
+                yield b"x"*(1024*1024)
+        r=c.post("/api/runs",content=stream(),headers={"Content-Type":"application/json"})
+        self.assertEqual(r.status_code,413)
+
+    def test_valid_size_validation_unchanged(self):
+        c=TestClient(app)
+        r=c.post("/api/runs",json={"invalid":"contract"})
+        self.assertEqual(r.status_code,422)

@@ -5,7 +5,7 @@
 - PostgreSQL schema suite: **4 tests passed** using PGlite, the WebAssembly PostgreSQL engine: one complete 541-sample transaction, ordering, duplicate/foreign-key/range constraints, rollback and cascade/idempotent migration. This is real PostgreSQL SQL-engine validation, not a networked PostgreSQL service test.
 - Archive data suite: **2 tests passed**; validates recorded session/driver/lap identifiers, 333 car and 329 location samples, lap duration 85.990 seconds, timestamps within the window and speed validity.
 - Setup-analysis suite: **2 tests passed**, checking 5,325 generated trial rows across 15 conditions against the CSV files, and independently rerunning every final recommended setup from its reported parameters.
-- API contract: **8 tests passed** on Pydantic inputs and HTTP request validation, including invalid setup, invalid lap end, unordered samples, nonfinite values, conflicting controls, frontend served, and valid contract.
+- API contract and ingestion boundaries: **11 tests passed** on Pydantic inputs and HTTP request validation, including invalid setup, invalid lap end, unordered samples, nonfinite values, conflicting controls, frontend served, valid contract, and oversized declared/chunked bodies.
 - Manual browser QA: preset changed 1:25.419 to 1:23.934; 25 selectable sweep results; saved run appeared; play/pause; 3D viewport rendered; high-DF setting changed model downforce at start from 6.53 to 9.49 kN; real photo loaded (960 px); recorded playback started, scrubbed to lap end, and exposed actual speed/gear/controls. Camera reset verified. Model assumptions and storage mode visible.
 
 ## Test coverage limits
