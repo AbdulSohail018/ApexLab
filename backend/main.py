@@ -9,6 +9,7 @@ from typing import Literal
 from uuid import UUID
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, FiniteFloat, Field, model_validator
 import psycopg
 from psycopg.rows import dict_row
@@ -90,7 +91,61 @@ async def lifespan(app):
     await asyncio.to_thread(init_schema)
     yield
 
+class RunBodyLimitMiddleware:
+    """Bound the single run upload before JSON decoding, including chunked uploads."""
+
+    def __init__(self, app, max_bytes=2 * 1024 * 1024):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"] != "/api/runs":
+            await self.app(scope, receive, send)
+            return
+        headers = dict(scope.get("headers", []))
+        size = headers.get(b"content-length")
+        if size is not None:
+            try:
+                claimed = int(size)
+                if claimed < 0:
+                    raise ValueError
+            except ValueError:
+                await JSONResponse({"detail": "Invalid Content-Length"}, status_code=400)(scope, receive, send)
+                return
+            if claimed > self.max_bytes:
+                await JSONResponse({"detail": "Run upload exceeds 2 MiB"}, status_code=413)(scope, receive, send)
+                return
+
+        chunks = []
+        observed = 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            observed += len(chunk)
+            if observed > self.max_bytes:
+                await JSONResponse({"detail": "Run upload exceeds 2 MiB"}, status_code=413)(scope, receive, send)
+                return
+            chunks.append(chunk)
+            if not message.get("more_body", False):
+                break
+
+        buffered = b"".join(chunks)
+        delivered = False
+
+        async def replay_receive():
+            nonlocal delivered
+            if not delivered:
+                delivered = True
+                return {"type": "http.request", "body": buffered, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+
 app=FastAPI(title="ApexLab Race Engineering API",version=VERSION,lifespan=lifespan)
+app.add_middleware(RunBodyLimitMiddleware)
 RUN_FIELDS="id, created_at, circuit, model_version, setup, lap_time, reference_lap, sample_count, source"
 @app.get("/api/health")
 def health():
