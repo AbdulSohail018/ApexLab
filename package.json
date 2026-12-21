@@ -1,0 +1,17 @@
+{
+  "name": "apexlab-race-engineering",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/model.mjs && node --check dist/car3d.mjs && node --check dist/historical.mjs",
+    "analyze": "node scripts/analyze_setups.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}
